@@ -17,14 +17,20 @@ require_once("db.php");
 $conn->set_charset("utf8mb4");
 
 // ✅ 관리자만 로그인 가능
-$stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ? AND is_admin = 1");
+$stmt = $conn->prepare("SELECT id, username, password, is_admin FROM users WHERE username = ?");
 $stmt->bind_param("s", $username);
 $stmt->execute();
 $result = $stmt->get_result();
 $user = $result->fetch_assoc();
 
 if (!$user) {
-  echo json_encode(["success" => false, "message" => "존재하지 않거나 관리자 권한이 없는 계정입니다."]);
+  echo json_encode(["success" => false, "message" => "아이디가 존재하지 않거나, 관리자 권한이 없는 계정입니다."]);
+  exit;
+}
+
+// ✅ 관리자 권한 체크
+if ($user['is_admin'] != 1) {
+  echo json_encode(["success" => false, "message" => "관리자 권한이 없는 계정입니다."]);
   exit;
 }
 

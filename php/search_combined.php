@@ -5,23 +5,11 @@ $conn->set_charset("utf8mb4");
 
 $raw_keyword = trim($_GET['q'] ?? '');
 
-// ✅ 입력 검증: 최소 2자 이상
-if (mb_strlen($raw_keyword, 'UTF-8') < 2) {
-  echo json_encode([
-    "success" => false,
-    "message" => "검색어는 최소 2자 이상 입력해주세요.",
-    "movies" => [],
-    "store_items" => []
-  ], JSON_UNESCAPED_UNICODE);
-  exit;
-}
-
 $keyword = "%{$raw_keyword}%";
 $movies = [];
 $store_items = [];
 
 try {
-  // 🎬 영화 검색 (최대 20개)
   $stmt1 = $conn->prepare("SELECT movie_id, title, duration, poster_path FROM movies WHERE title LIKE ? LIMIT 20");
   $stmt1->bind_param("s", $keyword);
   $stmt1->execute();
@@ -34,7 +22,6 @@ try {
     $movies[] = $row;
   }
 
-  // 🍿 매점 검색 (최대 20개)
   $stmt2 = $conn->prepare("SELECT id, name, price, components, image_path FROM store_items WHERE name LIKE ? OR components LIKE ? LIMIT 20");
   $stmt2->bind_param("ss", $keyword, $keyword);
   $stmt2->execute();
